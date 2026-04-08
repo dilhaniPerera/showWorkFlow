@@ -1,16 +1,56 @@
 "use client";
 import { Lock, Mail } from "lucide-react";
 import Image from "next/image";
-import { FormEvent, useRef, useState } from "react";
+import { FormEvent, useRef, useState, useEffect } from "react";
 import { CreateUserState } from "../lib/types";
 import { register } from "../lib/auth/action";
 import Link from "next/link";
+import Swal from "sweetalert2";
 
 export default function SignUp() {
   const initialState = { message: null, errors: {} };
   const [isPending, setIsPending] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
   const [errorState, setErrorState] = useState<CreateUserState>(initialState);
   const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    // Show success popup when signup succeeds
+    if (isSuccess) {
+      console.log("✅ SignUp successful! Showing popup...");
+      Swal.fire({
+        icon: "success",
+        title: "Account Created! 🎉",
+        html: `<p style="color: #6b7280; font-size: 13px; margin-top: 8px;">Welcome to <strong style="color: #1f2937;">StepUp</strong><br/><span style="font-size: 12px;">Your account is ready to use</span></p>`,
+        background: "#ffffff",
+        confirmButtonColor: "#10b981",
+        confirmButtonText: "Sign in",
+        confirmButtonAriaLabel: "Proceed to sign in",
+        width: "320px",
+        padding: "24px",
+        iconColor: "#10b981",
+        customClass: {
+          popup: "rounded-xl shadow-lg",
+          title: "text-lg font-semibold text-gray-900",
+          htmlContainer: "text-center",
+          confirmButton: "rounded-lg font-medium text-sm py-2 px-6",
+        },
+        allowEscapeKey: false,
+        allowOutsideClick: false,
+        timer: 2500,
+        timerProgressBar: true,
+        progressSteps: [],
+        didOpen: () => {
+          console.log("📢 Popup is now visible");
+        },
+      }).then((result) => {
+        console.log("🔄 Redirecting to login...");
+        // Redirect to login page
+        window.location.href = "/";
+      });
+      setIsSuccess(false);
+    }
+  }, [isSuccess]);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -31,14 +71,18 @@ export default function SignUp() {
     const response = await register(formData);
 
     if (response.success) {
+      console.log("✅ Registration successful!");
       setErrorState(initialState);
       setIsPending(false);
       formRef.current.reset();
+      setIsSuccess(true);
     } else {
+      console.log("❌ Registration failed:", response.message);
       setErrorState({
         message: response.message,
-        errors: response.errors,
+        errors: response.errors || {},
       });
+      setIsPending(false);
     }
   };
 
@@ -105,9 +149,10 @@ export default function SignUp() {
             <button
               type="submit"
               aria-disabled={isPending}
-              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              className="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isPending}
             >
-              Create Account
+              {isPending ? "Creating Account..." : "Create Account"}
             </button>
 
             <p className="mt-4 text-center text-sm text-gray-600">
