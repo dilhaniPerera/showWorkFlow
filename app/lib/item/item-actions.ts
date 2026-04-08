@@ -4,6 +4,7 @@ import { sql } from "@vercel/postgres";
 import { revalidatePath } from "next/cache";
 import { del, put } from "@vercel/blob";
 import { z } from "zod";// validation library
+import { createStockAlert } from "./item-alerts";
 
 const formSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -53,10 +54,17 @@ export async function createItem(formData: FormData) {
       status = "inactive";
     }
 
-    await sql`
+    const result = await sql`
       INSERT INTO items (name, image, price, size, qty, status)
       VALUES (${name}, ${imagePath}, ${price}, ${size}, ${qty}, ${status})
+      RETURNING id
     `;
+
+    // Create stock alert if qty is 0
+    if (parseInt(qty) === 0 && result.rows.length > 0) {
+      const itemId = result.rows[0].id;
+      await createStockAlert(itemId, name);
+    }
 
     revalidatePath("/dashboard/item");
     return { success: true };
@@ -126,6 +134,11 @@ export async function updateItem(id: string, formData: FormData) {
             status = ${status}
         WHERE id = ${id}
       `;
+    }
+
+    // Create stock alert if qty becomes 0
+    if (parseInt(qty) === 0) {
+      await createStockAlert(id, name);
     }
     
     revalidatePath("/dashboard/item");

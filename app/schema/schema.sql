@@ -60,3 +60,14 @@ CREATE TABLE order_items (
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
     FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
 );
+
+-- Stock Alerts Table (Track out-of-stock items)
+CREATE TABLE stock_alerts (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    item_id UUID NOT NULL,
+    item_name VARCHAR(255) NOT NULL,
+    message TEXT NOT NULL,
+    is_resolved BOOLEAN DEFAULT false,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
+);

@@ -24,7 +24,10 @@ export default async function SideNav() {
       <div className="flex grow flex-col justify-between p-4">
         <NavLinks role={user?.role} />
         <form action={handleLogout}>
-          <button className="w-full flex items-center p-3 rounded-lg bg-red-50 hover:bg-red-100 transition-colors cursor-pointer">
+          <button 
+            suppressHydrationWarning
+            className="w-full flex items-center p-3 rounded-lg bg-red-50 hover:bg-red-100 transition-colors cursor-pointer"
+          >
             <LogOut className="h-5 w-5 text-red-600" />
             <span className="ml-3 font-medium text-red-60">Logout</span>
           </button>
